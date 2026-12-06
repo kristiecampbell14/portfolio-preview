@@ -21,9 +21,23 @@
   const photo = document.querySelector("[data-photo]");
   const narrow = window.matchMedia("(max-width: 899px)");
 
+  // Narrow screens stack the About copy above the portrait. The portrait is
+  // sized to the room left under the copy; below this it would be too small
+  // to read as a face, so it fades out as the copy arrives instead.
+  const minPhotoRoom = 220;
+  let photoFits = true;
+
   function measureIntro() {
     range = Math.max(1, intro.offsetHeight - stage.offsetHeight);
     origin = intro.offsetTop;
+    stage.style.removeProperty("--photo-room");
+    photoFits = true;
+    if (narrow.matches) {
+      // offsetTop ignores the copy's slide-in transform, so this is where it comes to rest
+      const room = Math.floor(stage.offsetHeight - (about.offsetTop + about.offsetHeight) - 16);
+      photoFits = room >= minPhotoRoom;
+      if (photoFits) stage.style.setProperty("--photo-room", room + "px");
+    }
     photoTravel = (photo ? photo.offsetHeight : 0) * (narrow.matches ? 0.46 : 0.54);
   }
 
@@ -55,9 +69,9 @@
     const dpr = window.devicePixelRatio || 1;
     const photoY = Math.round((1 - photoT) * photoTravel * dpr) / dpr;
     stage.style.setProperty("--photo-y", photoY + "px");
-    // On narrow screens the about copy sits over the portrait, so the photo
+    // Where the portrait can't fit under the copy on a narrow screen, it
     // clears out as the copy arrives instead of leaving the face under text.
-    const photoO = narrow.matches ? 1 - easeInOut(clamp((p - 0.15) / 0.35)) : 1;
+    const photoO = narrow.matches && !photoFits ? 1 - easeInOut(clamp((p - 0.15) / 0.35)) : 1;
     stage.style.setProperty("--photo-o", photoO.toFixed(3));
     stage.style.setProperty("--about-o", aboutShown.toFixed(3));
     stage.style.setProperty("--about-y", (reduced ? 0 : (1 - aboutShown) * 40).toFixed(1) + "px");
@@ -108,7 +122,8 @@
   }
   measureIntro();
   renderIntro();
-  document.fonts.ready.then(warmAbout);
+  // web fonts change the copy's height, and with it the room for the portrait
+  document.fonts.ready.then(() => { measureIntro(); requestIntro(); warmAbout(); });
 
   // "About" lives inside the pinned stage, so jump to the scroll position where it's fully shown
   document.addEventListener("click", (ev) => {

@@ -202,6 +202,7 @@
   const stacked = window.matchMedia("(max-width: 899px)");
   const about = document.querySelector("[data-about]");
   const sub = document.querySelector("[data-hero] .hero-sub");
+  const photo = document.querySelector("[data-photo]");
   let lastPointer = -Infinity, running = false, visible = true, raf = 0;
   let scrolling = false, scrollTimer = 0, animTime = 0, lastFrame = 0;
   const IDLE_MS = 2500;
@@ -340,6 +341,12 @@
     if (!stacked.matches) return [x, y];
     const top = canvas.getBoundingClientRect().top;
     if (about && stageVar("--about-o", 0) > 0.5) {
+      // With the portrait up under the copy (main.js keeps it where it fits),
+      // the blob tucks in beside her head instead of hiding behind her.
+      if (photo && stageVar("--photo-o", 1) > 0.5) {
+        const r = canvas.getBoundingClientRect(), p = photo.getBoundingClientRect();
+        return [p.left - r.left + p.width * 0.42, p.top - top + p.height * 0.04];
+      }
       const below = about.getBoundingClientRect().bottom - top;
       return [x, Math.max(y, below + (h - below) / 2)];
     }

@@ -660,7 +660,7 @@ body.menu-open {
   position: absolute;
   z-index: -1;
   pointer-events: none;
-  inset: -12% -22% -14% -16%;
+  inset: -12% -10% -14% -16%;
   background: radial-gradient(72% 62% at 42% 50%,
       var(--paper) 0%, rgba(245, 244, 239, .96) 33%, rgba(245, 244, 239, .78) 53%,
       rgba(245, 244, 239, .4) 67%, rgba(245, 244, 239, 0) 80%);
@@ -710,7 +710,9 @@ body.menu-open {
   position: absolute;
   z-index: 1;
   bottom: 0;
-  right: max(0px, calc((100% - var(--max)) / 2));
+  /* On tall screens the portrait outgrows the 1280 column and slid under the
+     About copy. Past 820px tall it steps right into the side margin instead. */
+  right: max(0px, calc((100% - var(--max)) / 2 - max(0px, min(92svh, 58vw) - 820px)));
   height: min(92svh, 58vw);
   aspect-ratio: 1;
   transform: translate3d(0, var(--photo-y, 54%), 0);
@@ -781,8 +783,11 @@ body.menu-open {
   }
 
   .photo {
-    height: min(62svh, 118vw);
-    right: -16vw;
+    /* --photo-room (main.js) is the space under the About copy, so the face
+       never ends up behind the text */
+    height: min(62svh, 118vw, var(--photo-room, 62svh));
+    /* hangs off the right edge by the same share of itself at any size */
+    right: calc(min(62svh, 118vw, var(--photo-room, 62svh)) * -0.135);
     transform: translate3d(0, var(--photo-y, 46%), 0);
   }
 
