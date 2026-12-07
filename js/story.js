@@ -1032,7 +1032,8 @@
     nav.className = "story-nav";
     nav.setAttribute("aria-label", "Case study sections");
     nav.innerHTML = `<ul>${links.map((l) => `<li><a href="#${e(l.id)}">${e(l.nav)}</a></li>`).join("")}</ul>`;
-    header.insertBefore(nav, header.querySelector(".close-link"));
+    // between "Back to work" and the theme switch + close button
+    header.insertBefore(nav, header.querySelector(".header-tools"));
     document.documentElement.classList.add("has-story-nav");
     window.wireNavSpy(
       nav,

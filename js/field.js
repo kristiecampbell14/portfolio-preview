@@ -9,23 +9,39 @@
   if (!canvas) return;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const STOPS = [
-    [0.0, [206, 204, 195]],
-    [0.35, [191, 235, 213]], // mint
-    [0.8, [15, 138, 95]],    // vibrant
-    [1.0, [6, 78, 53]]       // forest
-  ];
+  const PALETTES = {
+    light: [
+      [0.0, [206, 204, 195]],
+      [0.35, [191, 235, 213]], // mint
+      [0.8, [15, 138, 95]],    // vibrant
+      [1.0, [6, 78, 53]]       // forest
+    ],
+    // on the dark page the blob glows instead of inking in: a dim grid that
+    // brightens through the greens to mint at its heart
+    dark: [
+      [0.0, [56, 63, 59]],
+      [0.35, [12, 96, 67]],
+      [0.8, [34, 168, 117]],
+      [1.0, [191, 235, 213]]
+    ]
+  };
   const BUCKETS = 14;
-  const rgb = Array.from({ length: BUCKETS + 1 }, (_, i) => {
-    const f = i / BUCKETS;
-    let k = 0;
-    while (k < STOPS.length - 2 && f > STOPS[k + 1][0]) k++;
-    const [f0, c0] = STOPS[k], [f1, c1] = STOPS[k + 1];
-    const t = (f - f0) / (f1 - f0);
-    return c0.map((v, j) => Math.round(v + (c1[j] - v) * t));
-  });
-  const colors = rgb.map((c) => `rgb(${c.join(",")})`);
-  const sizes = rgb.map((_, i) => 1.1 + (i / BUCKETS) * 2.6); // dot radius per bucket, CSS px
+  let colors = [], unit = []; // per bucket: CSS colour for 2D, 0–1 channels for WebGL
+  function buildPalette() {
+    const stops = PALETTES[document.documentElement.dataset.theme === "dark" ? "dark" : "light"];
+    const rgb = Array.from({ length: BUCKETS + 1 }, (_, i) => {
+      const f = i / BUCKETS;
+      let k = 0;
+      while (k < stops.length - 2 && f > stops[k + 1][0]) k++;
+      const [f0, c0] = stops[k], [f1, c1] = stops[k + 1];
+      const t = (f - f0) / (f1 - f0);
+      return c0.map((v, j) => Math.round(v + (c1[j] - v) * t));
+    });
+    colors = rgb.map((c) => `rgb(${c.join(",")})`);
+    unit = rgb.map((c) => c.map((v) => v / 255));
+  }
+  buildPalette();
+  const sizes = Array.from({ length: BUCKETS + 1 }, (_, i) => 1.1 + (i / BUCKETS) * 2.6); // dot radius per bucket, CSS px
 
   /* ---- Renderer -------------------------------------------------------
      The dots are drawn with WebGL: one draw call of point sprites, each
@@ -59,7 +75,6 @@
       gl_FragColor = vec4(v_col.rgb * cover, cover);
     }`;
   const STRIDE = 7; // x, y, radius (device px), r, g, b, alpha
-  const unit = rgb.map((c) => c.map((v) => v / 255));
   let gl = null, glSize = null, glData = new Float32Array(0), glLost = false;
 
   function setupGL() {
@@ -396,6 +411,12 @@
     shieldKey = null;
     if (rest()) start();
     if (reduced) { syncShields(); draw(0); }
+  });
+  // the colours are baked into each frame, so a theme switch repaints the one on screen
+  document.addEventListener("themechange", () => {
+    buildPalette();
+    syncShields();
+    draw(reduced ? 0 : animTime);
   });
   new ResizeObserver(resize).observe(canvas);
   new IntersectionObserver(([en]) => { visible = en.isIntersecting; visible ? start() : stop(); }).observe(canvas);

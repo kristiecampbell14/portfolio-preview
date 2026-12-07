@@ -154,7 +154,7 @@
 }
 
 .story-overview__item {
-  border-top: 2px solid var(--charcoal);
+  border-top: 2px solid var(--ink);
   padding-top: 20px;
 }
 
@@ -169,7 +169,7 @@
 
 .story-chapters .story-overview__value {
   font-size: clamp(40px, 4.4vw, 60px);
-  color: var(--forest);
+  color: var(--green-text);
   margin-bottom: 14px;
 }
 
@@ -361,7 +361,7 @@
   padding: 24px;
   text-align: center;
   background: repeating-linear-gradient(-45deg, var(--paper-2) 0 14px, var(--paper) 14px 28px);
-  border: 1.5px dashed #b9b8ae;
+  border: 1.5px dashed var(--dash);
   box-shadow: none;
 }
 
@@ -509,7 +509,7 @@
 /* the answers share one canvas, so they swap in place */
 .pick__stack {
   display: grid;
-  background: #fff;
+  background: var(--surface);
 }
 
 .pick__stack img {
@@ -544,7 +544,7 @@
 }
 
 .unfold__plate {
-  background: #fff;
+  background: var(--surface);
 }
 
 .unfold__plate img {
@@ -596,7 +596,7 @@
   inset: auto 0 0 0;
   height: 45%;
   pointer-events: none;
-  background: linear-gradient(rgba(255, 255, 255, 0), #fff);
+  background: linear-gradient(rgb(var(--surface-rgb) / 0), var(--surface));
 }
 
 /* the crop ends where the form does, so there is nothing to fade into */
@@ -634,7 +634,7 @@
 .story-chapters .chapter__stat strong {
   display: block;
   font-size: clamp(40px, 4.4vw, 60px);
-  color: var(--forest);
+  color: var(--green-text);
 }
 
 .story-chapters .chapter__stat+.chapter__stat strong {
@@ -664,9 +664,9 @@
   display: inline-block;
   margin-bottom: 14px;
   padding: 4px 12px;
-  border: 1.5px solid var(--charcoal);
+  border: 1.5px solid var(--ink);
   border-radius: 999px;
-  color: var(--charcoal);
+  color: var(--ink);
 }
 
 /* ---------- real screens, linked by where information goes ---------- */
@@ -684,9 +684,9 @@
 .links__shot {
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: #fff;
+  background: var(--surface);
   border-radius: 10px;
-  box-shadow: 0 1px 2px rgba(32, 35, 34, .08), 0 12px 28px -18px rgba(32, 35, 34, .35);
+  box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / .08), 0 12px 28px -18px rgb(var(--shadow-rgb) / .35);
 }
 
 .links__shot img {
@@ -697,7 +697,7 @@
 }
 
 .links__node--hub .links__shot {
-  outline: 3px solid var(--forest);
+  outline: 3px solid var(--green-mark);
   outline-offset: 4px;
 }
 
@@ -708,7 +708,7 @@
 }
 
 .links__node--hub .links__label {
-  color: var(--forest);
+  color: var(--green-text);
 }
 
 .links__edge {
@@ -817,7 +817,7 @@
   gap: clamp(14px, 2vw, 28px);
   padding: 64px clamp(18px, 3vw, 32px) clamp(22px, 3vw, 32px);
   background: var(--paper-2);
-  border: 1.5px dashed #b9b8ae;
+  border: 1.5px dashed var(--dash);
   border-radius: 18px;
 }
 
@@ -826,9 +826,9 @@
   top: 20px;
   left: clamp(18px, 3vw, 32px);
   padding: 4px 12px;
-  border: 1.5px solid var(--charcoal);
+  border: 1.5px solid var(--ink);
   border-radius: 999px;
-  color: var(--charcoal);
+  color: var(--ink);
 }
 
 .concept__col {
@@ -845,9 +845,9 @@
   display: grid;
   gap: 6px;
   padding: 12px 14px;
-  background: #fff;
+  background: var(--surface);
   border-radius: 10px;
-  box-shadow: 0 1px 2px rgba(32, 35, 34, .08);
+  box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / .08);
 }
 
 .concept__card i {
@@ -873,7 +873,7 @@
 }
 
 .concept__card.is-like {
-  box-shadow: inset 4px 0 0 var(--forest), 0 1px 2px rgba(32, 35, 34, .08);
+  box-shadow: inset 4px 0 0 var(--green-mark), 0 1px 2px rgb(var(--shadow-rgb) / .08);
 }
 
 .concept__card.is-like i {
@@ -998,7 +998,7 @@
     padding: 8px var(--gutter);
     overflow-x: auto;
     scrollbar-width: none;
-    background: rgba(245, 244, 239, .96);
+    background: rgb(var(--paper-rgb) / .96);
     box-shadow: 0 1px 0 var(--line);
     opacity: 0;
     visibility: hidden;

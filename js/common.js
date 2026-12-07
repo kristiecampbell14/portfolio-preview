@@ -1,6 +1,55 @@
-/* Shared behavior for every page: menu, header, contact links, reveal-on-scroll. */
+/* Shared behavior for every page: theme switch, menu, header, contact links, reveal-on-scroll. */
 (function () {
   const S = window.SITE;
+
+  // Light/dark switch. The script in <head> already set data-theme before the
+  // first paint. This keeps the buttons in step, remembers a click, and
+  // follows the device setting for as long as the visitor hasn't picked.
+  // Canvases that bake colours in (the dot field) listen for "themechange".
+  const root = document.documentElement;
+  const themeButtons = [...document.querySelectorAll("[data-theme-toggle]")];
+  const savedTheme = () => {
+    try {
+      const t = localStorage.getItem("theme");
+      return t === "light" || t === "dark" ? t : null;
+    } catch (e) {
+      return null;
+    }
+  };
+  // The button's visible word names where a click takes you ("Dark" on the
+  // light page), so its spoken name says the same: "Switch to dark mode".
+  const syncThemeButtons = () => {
+    const dark = root.dataset.theme === "dark";
+    themeButtons.forEach((b) => b.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode"));
+  };
+  const applyTheme = (theme) => {
+    if (root.dataset.theme === theme) return;
+    const swap = () => {
+      root.dataset.theme = theme;
+      syncThemeButtons();
+      document.dispatchEvent(new CustomEvent("themechange", { detail: { theme } }));
+    };
+    // a quick crossfade where the browser can do one, an instant swap otherwise
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (document.startViewTransition && !still) document.startViewTransition(swap);
+    else swap();
+  };
+  themeButtons.forEach((b) =>
+    b.addEventListener("click", () => {
+      const next = root.dataset.theme === "dark" ? "light" : "dark";
+      try { localStorage.setItem("theme", next); } catch (e) { /* still switches, just not remembered */ }
+      applyTheme(next);
+    })
+  );
+  const deviceDark = window.matchMedia("(prefers-color-scheme: dark)");
+  deviceDark.addEventListener("change", (e) => {
+    if (!savedTheme()) applyTheme(e.matches ? "dark" : "light");
+  });
+  // a page restored from the back/forward cache missed any switch made since
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) applyTheme(savedTheme() || (deviceDark.matches ? "dark" : "light"));
+  });
+  syncThemeButtons();
 
   // Menu
   const toggle = document.querySelector("[data-menu-toggle]");

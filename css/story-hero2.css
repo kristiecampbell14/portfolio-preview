@@ -97,7 +97,7 @@
 .shero2-facts .story-facts {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0 clamp(20px, 3vw, 48px);
-  border-top: 2px solid var(--charcoal);
+  border-top: 2px solid var(--ink);
 }
 
 .shero2-facts .story-facts>div {
@@ -181,14 +181,28 @@ body.shero2-page .story-header {
   color: var(--offwhite);
 }
 
-body.shero2-page .close-link { color: var(--offwhite); }
+body.shero2-page .close-link,
+body.shero2-page .theme-toggle { color: var(--offwhite); }
+
+body.shero2-page:not(.is-past-hero) .theme-toggle:hover { background: rgba(245, 244, 239, .12); }
+
+/* Clear only while the page is at rest. Once it moves, the hero copy slides up
+   under the bar and ran into "Back to work" (worst on phones, where the hero is
+   tall), so the bar takes the hero's own green until the hero has gone by. */
+body.shero2-page.is-scrolled:not(.is-past-hero) .story-header {
+  background: rgb(5 63 42 / .92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 1px 0 rgb(245 244 239 / .08);
+}
 
 body.shero2-page.is-past-hero .story-header {
-  background: rgba(245, 244, 239, .86);
+  background: rgb(var(--paper-rgb) / .86);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 1px 0 var(--line);
   color: var(--ink);
 }
 
-body.shero2-page.is-past-hero .close-link { color: var(--ink-soft); }
+body.shero2-page.is-past-hero .close-link,
+body.shero2-page.is-past-hero .theme-toggle { color: var(--ink-soft); }

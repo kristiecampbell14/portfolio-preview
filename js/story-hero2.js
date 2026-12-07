@@ -49,6 +49,8 @@
     const headerH = parseFloat(getComputedStyle(document.documentElement)
       .getPropertyValue("--header-h")) || 72;
     const onScroll = () => {
+      // moving at all: the hero copy now slides up under the bar
+      document.body.classList.toggle("is-scrolled", window.scrollY > 4);
       document.body.classList.toggle("is-past-hero",
         window.scrollY > blade.offsetHeight - headerH);
     };
